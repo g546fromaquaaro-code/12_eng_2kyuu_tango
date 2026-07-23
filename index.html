@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#eaf2fd">
+<title>英検2級 単語マスター</title>
+<style>
+:root{
+  --bg:#eef4fc; --bg2:#dfeafa; --card:#ffffff; --line:#dbe6f5;
+  --ink:#17263c; --muted:#6b809c;
+  --blue:#2f6fed; --blue-d:#1f56c9; --blue-soft:#e2ecff;
+  --ok:#1eaf7a; --ok-soft:#e0f6ee;
+  --ng:#ef5f6b; --ng-soft:#fde9ea;
+  --sun:#ffb648;
+  --sh:0 2px 0 rgba(23,38,60,.05), 0 8px 22px rgba(47,111,237,.09);
+  --r:20px;
+}
+html.dark{
+  --bg:#101826; --bg2:#0b111c; --card:#182233; --line:#26344a;
+  --ink:#e9f0fa; --muted:#93a7c2;
+  --blue:#5f95ff; --blue-d:#4a82f2; --blue-soft:#1f2f4a;
+  --ok:#3ecf9a; --ok-soft:#16332a;
+  --ng:#ff7c86; --ng-soft:#3a1f24;
+  --sun:#ffc76b;
+  --sh:0 8px 22px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:-apple-system,"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","Hiragino Sans",BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.65;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-y:none;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer}
+
+/* ---------- layout ---------- */
+#top{
+  position:sticky;top:0;z-index:20;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);
+  -webkit-backdrop-filter:saturate(1.4) blur(12px);
+  display:flex;align-items:center;gap:10px;min-height:56px;
+}
+#backBtn{
+  width:42px;height:42px;border-radius:14px;background:var(--card);
+  box-shadow:var(--sh);font-size:20px;line-height:42px;color:var(--blue);
+  display:none;flex:0 0 auto;
+}
+#backBtn.on{display:block}
+#topTitle{font-weight:800;font-size:17px;letter-spacing:.02em;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:4px 16px calc(env(safe-area-inset-bottom) + 40px);max-width:600px;margin:0 auto}
+.view{display:none;animation:in .28s ease both}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.muted{color:var(--muted);font-size:13.5px}
+h2{font-size:16px;margin:0 0 12px;font-weight:800}
+
+/* ---------- home ---------- */
+.hero{
+  background:var(--card);border-radius:26px;box-shadow:var(--sh);
+  padding:20px;margin:6px 0 16px;text-align:center;
+}
+.hero .hi{font-size:13.5px;color:var(--muted);font-weight:700}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;color:var(--blue)}
+.hero .sub{font-size:13.5px;color:var(--muted)}
+.ring{display:flex;justify-content:center;gap:22px;margin-top:14px}
+.ring div{text-align:center}
+.ring b{display:block;font-size:20px;font-weight:800}
+.ring span{font-size:11.5px;color:var(--muted)}
+
+.menu{display:grid;gap:12px}
+.mbtn{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:var(--card);border-radius:var(--r);box-shadow:var(--sh);
+  padding:18px 16px;min-height:76px;transition:transform .12s ease;
+}
+.mbtn:active{transform:scale(.975)}
+.mbtn .ic{
+  width:50px;height:50px;flex:0 0 auto;border-radius:16px;background:var(--blue-soft);
+  color:var(--blue);font-size:24px;display:flex;align-items:center;justify-content:center;
+}
+.mbtn .tx b{display:block;font-size:17px;font-weight:800;line-height:1.3}
+.mbtn .tx span{font-size:12.5px;color:var(--muted)}
+.mbtn .ar{margin-left:auto;color:var(--muted);font-size:18px}
+.mbtn.sun .ic{background:#fff2dc;color:#e08a1e}
+html.dark .mbtn.sun .ic{background:#3a2c14}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:block;width:100%;min-height:58px;border-radius:16px;
+  background:var(--blue);color:#fff;font-weight:800;font-size:17px;
+  box-shadow:0 4px 14px rgba(47,111,237,.28);transition:transform .12s ease;
+  padding:14px;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);color:var(--blue);box-shadow:var(--sh)}
+.btn.soft{background:var(--blue-soft);color:var(--blue);box-shadow:none}
+.btn.sm{min-height:46px;font-size:15px;border-radius:14px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* ---------- progress ---------- */
+.pwrap{margin:2px 0 14px}
+.pbar{height:12px;border-radius:99px;background:var(--blue-soft);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--blue),#6fa4ff);transition:width .35s ease}
+.pmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);
+  font-weight:700;margin-bottom:6px}
+
+/* ---------- quiz ---------- */
+.qcard{background:var(--card);border-radius:26px;box-shadow:var(--sh);
+  padding:26px 18px;text-align:center;margin-bottom:14px}
+.qword{font-size:34px;font-weight:800;letter-spacing:-.01em;word-break:break-word;line-height:1.25}
+.qword.ja{font-size:27px}
+.qsub{font-size:13px;color:var(--muted);margin-top:6px}
+.spk{margin-top:12px;display:inline-flex;align-items:center;gap:7px;
+  background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:14px;
+  padding:10px 18px;border-radius:99px}
+.spk:active{transform:scale(.95)}
+
+.opts{display:grid;gap:11px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--card);border-radius:16px;box-shadow:var(--sh);
+  padding:16px 14px;min-height:64px;font-size:16.5px;font-weight:600;
+  border:2px solid transparent;transition:transform .12s ease;
+}
+.opt:active{transform:scale(.98)}
+.opt .n{width:28px;height:28px;flex:0 0 auto;border-radius:9px;background:var(--blue-soft);
+  color:var(--blue);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .n{background:var(--ok);color:#fff}
+.opt.ng{border-color:var(--ng);background:var(--ng-soft)}
+.opt.ng .n{background:var(--ng);color:#fff}
+.opt.dim{opacity:.45}
+
+.judge{text-align:center;padding:14px;border-radius:18px;font-weight:800;font-size:19px;margin-bottom:12px}
+.judge.ok{background:var(--ok-soft);color:var(--ok)}
+.judge.ng{background:var(--ng-soft);color:var(--ng)}
+.judge .mk{font-size:40px;display:block;line-height:1.1}
+.judge small{display:block;font-size:13.5px;font-weight:700;opacity:.9;margin-top:2px}
+
+.ex{background:var(--blue-soft);border-radius:16px;padding:14px;margin-bottom:12px}
+.ex .en{font-weight:700;font-size:15.5px}
+.ex .ja{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+/* ---------- write ---------- */
+.tin{
+  width:100%;min-height:62px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);padding:14px 16px;font-size:22px;font-weight:700;
+  text-align:center;letter-spacing:.06em;box-shadow:var(--sh);
+}
+.tin:focus{outline:none;border-color:var(--blue)}
+.hintbox{text-align:center;font-size:24px;font-weight:800;letter-spacing:.28em;
+  color:var(--blue);min-height:34px;margin:10px 0 4px;word-break:break-all}
+.mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+.mini button{background:var(--card);box-shadow:var(--sh);border-radius:14px;
+  min-height:52px;font-size:13.5px;font-weight:800;color:var(--blue);padding:6px}
+
+/* ---------- list ---------- */
+.search{width:100%;min-height:52px;border-radius:15px;border:2px solid var(--line);
+  background:var(--card);padding:12px 16px;font-size:16px;box-shadow:var(--sh)}
+.search:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 15px;border-radius:99px;background:var(--card);
+  box-shadow:var(--sh);font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(47,111,237,.3)}
+.item{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:9px}
+.item .hd{display:flex;align-items:flex-start;gap:10px}
+.item .en{font-size:18px;font-weight:800;flex:1;word-break:break-word}
+.item .ja{font-size:14.5px;color:var(--muted);margin-top:1px}
+.item .ex2{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.item .ex2 span{display:block;color:var(--muted)}
+.iconbtn{width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:var(--blue-soft);
+  color:var(--blue);font-size:17px;display:flex;align-items:center;justify-content:center}
+.iconbtn.fav{background:transparent;color:#cbd6e6;font-size:22px}
+.iconbtn.fav.on{color:var(--sun)}
+.tag{font-size:10.5px;font-weight:800;color:var(--blue);background:var(--blue-soft);
+  padding:2px 8px;border-radius:99px;margin-top:6px;display:inline-block}
+
+/* ---------- settings ---------- */
+.set{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:none}
+.set .lb{flex:1;font-weight:700;font-size:15.5px}
+.set .lb small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.sw{width:58px;height:34px;border-radius:99px;background:var(--line);position:relative;flex:0 0 auto;
+  transition:background .2s ease}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s ease}
+.sw.on{background:var(--blue)}
+.sw.on:after{transform:translateX(24px)}
+.seg{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.seg button{flex:1;min-width:58px;min-height:48px;border-radius:13px;background:var(--bg);
+  font-weight:800;font-size:14.5px;color:var(--muted);border:2px solid transparent}
+.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ---------- stats ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:15px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--blue);line-height:1.2}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.rank{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border-bottom:none}
+.rank .no{width:26px;height:26px;border-radius:8px;background:var(--ng-soft);color:var(--ng);
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rank .w{flex:1;font-weight:800;font-size:15.5px}
+.rank .w small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.rank .c{font-size:13px;font-weight:800;color:var(--ng)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .f{font-size:44px;display:block;margin-bottom:8px}
+.mask{position:fixed;inset:0;background:rgba(15,25,40,.45);z-index:80;
+  display:none;align-items:center;justify-content:center;padding:24px;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.mask.on{display:flex}
+.modal{background:var(--card);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);
+  padding:22px;width:100%;max-width:360px;animation:pop .2s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.modal .mtl{font-size:18px;font-weight:800;margin-bottom:6px;text-align:center}
+.modal .mtx{font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
+  transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+  padding:13px 22px;border-radius:99px;font-weight:800;font-size:14.5px;z-index:99;
+  opacity:0;pointer-events:none;transition:all .25s ease;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <button id="backBtn" aria-label="ホームにもどる">‹</button>
+  <div id="topTitle">英検2級 単語マスター</div>
+</div>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div class="hi">今日もコツコツいこう</div>
+    <div class="big" id="hTodayN">0<span style="font-size:18px"> 語</span></div>
+    <div class="sub">今日おぼえた単語</div>
+    <div class="ring">
+      <div><b id="hRate">–</b><span>正解率</span></div>
+      <div><b id="hStreak">0</b><span>連続正解</span></div>
+      <div><b id="hDays">0</b><span>学習日数</span></div>
+    </div>
+  </div>
+
+  <div class="menu">
+    <button class="mbtn" data-go="read"><div class="ic">📖</div><div class="tx"><b>読み問題</b><span>英語 → 日本語 4択</span></div><div class="ar">›</div></button>
+    <button class="mbtn" data-go="write"><div class="ic">✏️</div><div class="tx"><b>書き問題</b><span>日本語 → スペル入力</span></div><div class="ar">›</div></button>
+    <button class="mbtn" data-go="review"><div class="ic">🔁</div><div class="tx"><b>間違え復習</b><span id="mRev">まちがい 0 語</span></div><div class="ar">›</div></button>
+    <button class="mbtn sun" data-go="daily"><div class="ic">🌟</div><div class="tx"><b>毎日10問チャレンジ</b><span id="mDaily">今日はまだ未挑戦</span></div><div class="ar">›</div></button>
+    <button class="mbtn" data-go="list"><div class="ic">📚</div><div class="tx"><b>全問題</b><span id="mList">単語をさがす</span></div><div class="ar">›</div></button>
+    <button class="mbtn" data-go="stats"><div class="ic">📊</div><div class="tx"><b>学習記録</b><span>苦手ランキング・正解率</span></div><div class="ar">›</div></button>
+    <button class="mbtn" data-go="settings"><div class="ic">⚙️</div><div class="tx"><b>設定</b><span>効果音・ダークモード・問題数</span></div><div class="ar">›</div></button>
+  </div>
+</section>
+
+<!-- ============ START PANEL ============ -->
+<section class="view" id="v-start">
+  <div class="card">
+    <h2 id="sTitle">出題はんい</h2>
+    <div class="muted" style="margin-bottom:6px">ユニットをえらぶ</div>
+    <div class="chips" id="sUnits"></div>
+    <div class="muted" style="margin:12px 0 0">出題じゅんじょ</div>
+    <div class="seg" id="sOrder">
+      <button data-o="random" class="on">ランダム</button>
+      <button data-o="weak">苦手じゅん</button>
+      <button data-o="abc">A→Z</button>
+      <button data-o="unit">ユニットじゅん</button>
+    </div>
+    <div class="set" style="margin-top:6px">
+      <div class="lb">お気に入りだけ出題<small id="sFavN">0 語</small></div>
+      <div class="sw" id="sFav"></div>
+    </div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="muted">出題数</div>
+    <div style="font-size:30px;font-weight:800;color:var(--blue)" id="sCount">20 問</div>
+    <div class="muted" id="sPool">対象 0 語</div>
+  </div>
+  <button class="btn" id="sGo">スタート</button>
+</section>
+
+<!-- ============ READ QUIZ ============ -->
+<section class="view" id="v-read">
+  <div class="pwrap">
+    <div class="pmeta"><span id="rPos">1 / 20</span><span id="rScore">正解 0</span></div>
+    <div class="pbar"><i id="rBar" style="width:0%"></i></div>
+  </div>
+  <div class="qcard">
+    <div class="qword" id="rWord">–</div>
+    <div class="qsub" id="rUnit"></div>
+    <button class="spk" id="rSpk">🔊 発音</button>
+  </div>
+  <div class="opts" id="rOpts"></div>
+  <div id="rAfter" style="display:none;margin-top:14px">
+    <div class="ex" id="rEx"></div>
+    <button class="btn" id="rNext">つぎへ ›</button>
+  </div>
+</section>
+
+<!-- ============ WRITE QUIZ ============ -->
+<section class="view" id="v-write">
+  <div class="pwrap">
+    <div class="pmeta"><span id="wPos">1 / 20</span><span id="wScore">正解 0</span></div>
+    <div class="pbar"><i id="wBar" style="width:0%"></i></div>
+  </div>
+  <div class="qcard">
+    <div class="qword ja" id="wJa">–</div>
+    <div class="qsub">この意味の英語を書こう</div>
+  </div>
+  <div class="hintbox" id="wHint"></div>
+  <input class="tin" id="wIn" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="ここに入力" enterkeyhint="done">
+  <div style="height:11px"></div>
+  <button class="btn" id="wAns">答える</button>
+  <div class="mini" id="wTools">
+    <button id="wGive">わからない</button>
+    <button id="wHintB">ヒント</button>
+    <button id="wSpell">スペル確認</button>
+  </div>
+  <div id="wAfter" style="display:none;margin-top:14px">
+    <div class="judge" id="wJudge"></div>
+    <div class="ex" id="wEx"></div>
+    <div class="row" style="margin-bottom:11px">
+      <button class="btn ghost sm" id="wSpk">🔊 発音</button>
+      <button class="btn ghost sm" id="wMean">📘 意味</button>
+    </div>
+    <button class="btn" id="wNext">つぎへ ›</button>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section class="view" id="v-result">
+  <div class="hero">
+    <div class="hi" id="reMsg">おつかれさま！</div>
+    <div class="big" id="reScore">0 / 0</div>
+    <div class="sub" id="reSub">正解率 0%</div>
+  </div>
+  <div class="card" id="reWrongWrap">
+    <h2>まちがえた単語</h2>
+    <div id="reWrong"></div>
+  </div>
+  <div class="row" style="margin-bottom:11px">
+    <button class="btn ghost" id="reAgain">もう一度</button>
+    <button class="btn" id="reHome">ホーム</button>
+  </div>
+</section>
+
+<!-- ============ LIST ============ -->
+<section class="view" id="v-list">
+  <input class="search" id="lSearch" type="search" placeholder="英語・日本語で検索" autocapitalize="off" autocorrect="off">
+  <div class="chips" id="lFilter">
+    <button class="chip on" data-f="all">すべて</button>
+    <button class="chip" data-f="fav">⭐ お気に入り</button>
+    <button class="chip" data-f="weak">苦手</button>
+    <button class="chip" data-f="abc">A→Z</button>
+    <button class="chip" data-f="aiu">あいうえお順</button>
+  </div>
+  <div class="chips" id="lUnits"></div>
+  <div class="muted" id="lCount" style="margin:4px 0 8px"></div>
+  <div id="lBody"></div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="view" id="v-stats">
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="stat"><b id="stRate">0%</b><span>総合正解率</span></div>
+    <div class="stat"><b id="stTotal">0</b><span>総回答数</span></div>
+    <div class="stat"><b id="stDays">0</b><span>学習日数</span></div>
+    <div class="stat"><b id="stBest">0</b><span>最高連続正解</span></div>
+    <div class="stat"><b id="stToday">0</b><span>今日おぼえた語</span></div>
+    <div class="stat"><b id="stMaster">0</b><span>マスター語数</span></div>
+  </div>
+  <div class="card">
+    <h2>苦手単語ランキング</h2>
+    <div id="stRank"></div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="view" id="v-settings">
+  <div class="card">
+    <div class="set">
+      <div class="lb">効果音<small>正解・不正解の音</small></div>
+      <div class="sw" id="cSound"></div>
+    </div>
+    <div class="set">
+      <div class="lb">ダークモード<small>目にやさしい暗い画面</small></div>
+      <div class="sw" id="cDark"></div>
+    </div>
+    <div class="set">
+      <div class="lb">自動で発音<small>読み問題で単語を読み上げる</small></div>
+      <div class="sw" id="cAuto"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>1回の問題数</h2>
+    <div class="seg" id="cCount">
+      <button data-c="10">10</button><button data-c="20">20</button>
+      <button data-c="30">30</button><button data-c="50">50</button>
+      <button data-c="0">全部</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>単語データ（CSV）</h2>
+    <p class="muted" style="margin:0 0 10px">
+      形式：<b>英語,日本語,例文,例文和訳</b>（1行目の見出しはあってもなくてもOK）。
+      5列目にユニット番号を入れると、ユニット分けもできます。
+    </p>
+    <input type="file" id="csvFile" accept=".csv,.txt,text/csv" style="display:none">
+    <button class="btn soft sm" id="csvBtn" style="margin-bottom:9px">CSVを読みこむ</button>
+    <button class="btn soft sm" id="csvOut" style="margin-bottom:9px">いまの単語をCSVで書き出す</button>
+    <button class="btn soft sm" id="csvReset">はじめの2000語モードに戻す</button>
+  </div>
+  <div class="card">
+    <h2>リセット</h2>
+    <button class="btn soft sm" id="rsMiss" style="margin-bottom:9px">まちがい一覧をリセット</button>
+    <button class="btn soft sm" id="rsAll">学習きろくを全部リセット</button>
+  </div>
+  <p class="muted" style="text-align:center">単語は「英検2級 重要単語リスト Unit1〜20」を元に構成しています。</p>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mtl" id="mTitle"></div>
+    <div class="mtx" id="mText"></div>
+    <button class="btn" id="mOk">OK</button>
+    <button class="btn soft sm" id="mNg" style="margin-top:9px">キャンセル</button>
+  </div>
+</div>
+
+<script>
+/* [英語, 日本語, 例文, 例文和訳, ユニット] */
+var BASE_WORDS=[
+["nuclear","核の、原子力の","Many people worry about nuclear energy.","多くの人が原子力エネルギーを心配している。","1"],
+["flexible","柔軟な","Our working hours are quite flexible.","私たちの勤務時間はかなり柔軟だ。","1"],
+["domestic","国内の、家庭の","Domestic sales increased last year.","昨年、国内の売上が増えた。","1"],
+["suspicious","不審な","The police found a suspicious bag.","警察は不審なかばんを見つけた。","1"],
+["Neither do I.","(否定文に対して)私も~ない。","\"I don't like coffee.\" \"Neither do I.\"","「コーヒーは好きじゃない」「私もだよ」","1"],
+["attitude","態度","His attitude toward work has changed.","彼の仕事に対する態度は変わった。","1"],
+["depressed","意気消沈した","She felt depressed after the exam.","彼女は試験のあと落ち込んでいた。","1"],
+["obvious","明らかな","It was obvious that he was lying.","彼がうそをついているのは明らかだった。","1,14"],
+["capable","能力がある","She is capable of solving the problem.","彼女はその問題を解決する能力がある。","1"],
+["efficient","有能な、効率のよい","This machine is very efficient.","この機械はとても効率がよい。","1"],
+["break up with ~","~と別れる","He broke up with his girlfriend last month.","彼は先月、恋人と別れた。","1"],
+
+["application","応用、申し込み","I sent my application by email.","私は申込書をメールで送った。","2"],
+["intelligence","知能","Artificial intelligence is changing our lives.","人工知能は私たちの生活を変えている。","2"],
+["impatience","いらだち、あせり","He showed his impatience by looking at his watch.","彼は時計を見て、いらだちを見せた。","2"],
+["welfare","福祉","The city spends a lot on social welfare.","その市は社会福祉に多くのお金を使っている。","2"],
+["focus on ~","~に重点を置く","Let's focus on the main problem.","主な問題に重点を置きましょう。","2"],
+["exhausted","疲れきった","I was exhausted after the long trip.","長旅のあと、私は疲れきっていた。","2"],
+["responsible","責任がある","You are responsible for your own choices.","あなたは自分の選んだことに責任がある。","2"],
+["artificial","人工の","This drink contains artificial colors.","この飲み物には人工の着色料が入っている。","2"],
+["mature","成熟した","She is very mature for her age.","彼女は年齢のわりにとても大人びている。","2"],
+["experiment","実験","We did an experiment in science class.","私たちは理科の授業で実験をした。","2"],
+["conference","会議","The conference will be held in Osaka.","その会議は大阪で開かれる。","2"],
+["reservation","予約","I made a reservation for two people.","私は2人分の予約をした。","2,19"],
+["appointment","約束、予約","I have an appointment with the dentist.","私は歯医者の予約がある。","2"],
+["if not","もしそうでないなら","Come at six. If not, call me.","6時に来て。もし無理なら電話して。","2"],
+
+["come up with ~","~を思いつく","She came up with a great idea.","彼女はすばらしい考えを思いついた。","3,9"],
+["spill","こぼす","I spilled milk on the table.","私はテーブルに牛乳をこぼした。","3"],
+["similar","類似した","Our opinions are quite similar.","私たちの意見はかなり似ている。","3"],
+["opposed","反対した","Many people are opposed to the plan.","多くの人がその計画に反対している。","3"],
+["superior","優れた","This model is superior to the old one.","この機種は旧型より優れている。","3,13"],
+["suitable","適した","This movie is not suitable for children.","この映画は子どもには適していない。","3,8,15,20"],
+["be opposed to ~","~に反対する","I am opposed to raising the fee.","私は料金の値上げに反対だ。","3"],
+["exercise","運動","Daily exercise keeps you healthy.","毎日の運動が健康を保つ。","3"],
+["dieting","ダイエット","Dieting without exercise is difficult.","運動なしのダイエットは難しい。","3"],
+["education","教育","Education is important for everyone.","教育はだれにとっても大切だ。","3"],
+["business","商売","He started a small business.","彼は小さな商売を始めた。","3"],
+["form","種類、型、書式","Please fill out this form.","この書式に記入してください。","3"],
+
+["ruined","だめになった","My shoes were ruined by the rain.","私の靴は雨でだめになった。","4"],
+["isolated","孤立した","The village was isolated by the snow.","その村は雪で孤立した。","4"],
+["extended","延長された","We had an extended holiday this year.","今年は休暇が延長された。","4"],
+["starved","非常に空腹な","I'm starved. Let's eat something.","おなかがぺこぺこだ。何か食べよう。","4"],
+["normal","普通の","It is normal to feel nervous.","緊張するのは普通のことだ。","4"],
+["specific","具体的な、特定の","Can you give me a specific example?","具体的な例をあげてくれますか。","4"],
+["curious","好奇心が強い","Children are curious about everything.","子どもは何にでも好奇心が強い。","4,14"],
+["neat","きちんとした","His desk is always neat.","彼の机はいつもきちんとしている。","4"],
+["give it a try","試しにやってみる","It looks hard, but give it a try.","難しそうだけど、ためしにやってみて。","4"],
+["deliver","配達する","They deliver pizza until midnight.","彼らは深夜までピザを配達する。","4,5"],
+["identify","(身元を)特定する","The police identified the man.","警察はその男の身元を特定した。","4"],
+["criticize","批判する","Don't criticize others so easily.","そう簡単に他人を批判してはいけない。","4"],
+["inform","知らせる","Please inform me of any changes.","変更があれば知らせてください。","4"],
+["log into ~","~にログインする","You need a password to log into the site.","そのサイトにログインするにはパスワードが必要だ。","4"],
+
+["observe","観察する","We observed the stars all night.","私たちは一晩中星を観察した。","5"],
+["defend","守る","The team defended their goal well.","チームはゴールをよく守った。","5"],
+["blame","責める","Don't blame yourself for the mistake.","そのミスで自分を責めないで。","5"],
+["experience","経験する","I experienced a big earthquake.","私は大きな地震を経験した。","5,17"],
+["exact","正確な、まさにその","Tell me the exact time.","正確な時間を教えて。","5,11"],
+["present","贈る、提出する","He presented his report to the class.","彼はクラスにレポートを提出した。","5"],
+["inherit","相続する","She inherited a house from her aunt.","彼女はおばから家を相続した。","5"],
+["attract","魅惑する、引き寄せる","The festival attracts many tourists.","その祭りは多くの観光客を引きつける。","5"],
+["delicate","繊細な","This glass is very delicate.","このガラスはとてもこわれやすい。","5"],
+["~-in-law","義理の~","My mother-in-law lives in Kyoto.","義理の母は京都に住んでいる。","5"],
+["combine","結び付ける","Combine the eggs and the sugar.","卵と砂糖を混ぜ合わせなさい。","5"],
+["conclude","結論を下す","The researchers concluded that it was safe.","研究者たちはそれが安全だと結論づけた。","5"],
+["generate","発生させる","Solar panels generate electricity.","太陽光パネルは電気を発生させる。","5"],
+["interrupt","妨げる","Sorry to interrupt your work.","仕事のじゃまをしてごめんなさい。","5"],
+
+["regulation","規制","New safety regulations start in April.","新しい安全規制が4月に始まる。","6"],
+["emergency","緊急","Call this number in an emergency.","緊急の場合はこの番号に電話してください。","6"],
+["farewell","別れ","We held a farewell party for him.","私たちは彼のために送別会を開いた。","6"],
+["mammal","ほ乳動物","A whale is a mammal, not a fish.","クジラは魚ではなくほ乳動物だ。","6"],
+["public","公共の","The library is a public facility.","図書館は公共の施設だ。","6"],
+["private","私的な","This is a private matter.","これは私的な問題だ。","6"],
+["site","現場、サイト","They visited the construction site.","彼らは建設現場を訪れた。","6"],
+["attempt","試み、試みる","His first attempt failed.","彼の最初の試みは失敗した。","6,17"],
+["in public","人前で","He is shy about singing in public.","彼は人前で歌うのを恥ずかしがる。","6"],
+["in private","秘密に、内輪で","Can we talk in private?","内輪で話せますか。","6"],
+["practical","実際的な、現実的な","We need a practical solution.","私たちには現実的な解決策が必要だ。","6"],
+["conservative","保守的な","His ideas are rather conservative.","彼の考えはやや保守的だ。","6"],
+["stressful","ストレスのたまる","Last week was very stressful.","先週はとてもストレスがたまった。","6,9"],
+["helpful","役に立つ","Your advice was really helpful.","あなたの助言は本当に役に立った。","6"],
+["once","いったん~すると","Once you start, it becomes easy.","いったん始めれば、簡単になる。","6"],
+
+["memory","記憶力","She has an excellent memory.","彼女は記憶力がすばらしい。","7"],
+["transplant","移植","He received a heart transplant.","彼は心臓移植を受けた。","7"],
+["politics","政治","He is interested in politics.","彼は政治に興味がある。","7"],
+["economy","経済","The economy is slowly improving.","経済はゆっくり回復している。","7"],
+["employee","従業員","The company has 200 employees.","その会社には200人の従業員がいる。","7"],
+["unexpectedly","思いがけなく","He arrived unexpectedly last night.","彼は昨夜、思いがけなく到着した。","7"],
+["emotionally","感情的に","Don't react emotionally.","感情的に反応しないで。","7"],
+["drastically","徹底的に","Prices have changed drastically.","物価は大きく変化した。","7"],
+["initially","最初に","Initially, I didn't like the idea.","最初は、私はその考えが好きではなかった。","7"],
+["fortunately","幸いにも","Fortunately, no one was injured.","幸いにも、けが人はいなかった。","7"],
+["background","背景","Tell me about your background.","あなたの経歴について教えてください。","7"],
+["content","内容","The content of the book is difficult.","その本の内容は難しい。","7"],
+["turn down ~","~を拒絶する","She turned down the job offer.","彼女はその仕事の申し出を断った。","7"],
+
+["complicated","複雑な","The rules are too complicated.","規則が複雑すぎる。","8"],
+["potential","潜在的な","He has great potential as a player.","彼は選手として大きな可能性がある。","8"],
+["vague","あいまいな","His answer was vague.","彼の答えはあいまいだった。","8"],
+["nuclear power","原子力","The country depends on nuclear power.","その国は原子力にたよっている。","8"],
+["achieve","成し遂げる","She achieved her goal at last.","彼女はついに目標を成し遂げた。","8"],
+["promote","促進する","The city promotes local tourism.","市は地元の観光を促進している。","8,10"],
+["overcome","克服する","He overcame his fear of water.","彼は水への恐怖を克服した。","8"],
+["involve","伴う、必要とする","The job involves a lot of travel.","その仕事は多くの出張を伴う。","8"],
+["indirectly","間接的に","The news affected us indirectly.","そのニュースは間接的に私たちに影響した。","8"],
+["currently","現在のところ","He is currently living in Tokyo.","彼は現在、東京に住んでいる。","8,17"],
+["immediately","ただちに","Please answer immediately.","ただちに返事をしてください。","8,17"],
+["completely","完全に","I completely forgot the meeting.","私は会議を完全に忘れていた。","8"],
+["in any case","ともかく","In any case, we must hurry.","ともかく、急がなければならない。","8"],
+
+["personal","個人的な","That is my personal opinion.","それは私の個人的な意見です。","9"],
+["casual","ふだんの、カジュアルな","Casual clothes are fine for the party.","パーティーはふだん着で大丈夫です。","9"],
+["serious","重大な、まじめな","This is a serious problem.","これは重大な問題だ。","9,12"],
+["distinction","区別","There is a clear distinction between them.","それらの間には明確な区別がある。","9"],
+["applause","拍手","The singer received loud applause.","歌手は大きな拍手を受けた。","9"],
+["invention","発明","The telephone was a great invention.","電話はすばらしい発明だった。","9"],
+["volume","(本の)巻、音量","Please turn down the volume.","音量を下げてください。","9"],
+["all of a sudden","急に、不意に","All of a sudden, it began to rain.","急に雨が降り始めた。","9"],
+["gradually","徐々に","The weather gradually got better.","天気は徐々によくなった。","9"],
+["efficiently","能率的に","He works quickly and efficiently.","彼は速く能率的に働く。","9"],
+["especially","特に","I like fruit, especially peaches.","私は果物、特にももが好きだ。","9,11"],
+["precisely","正確に","Please explain it precisely.","それを正確に説明してください。","9"],
+["connect","つながる","This train connects the two cities.","この電車は2つの都市をつないでいる。","9"],
+
+["facility","施設、設備","The hotel has good sports facilities.","そのホテルにはよいスポーツ施設がある。","10"],
+["community","地域社会","He is active in the local community.","彼は地域社会で活動している。","10"],
+["department","部署、部門","She works in the sales department.","彼女は営業部で働いている。","10"],
+["landmark","目印","The tower is a famous landmark.","その塔は有名な目印だ。","10"],
+["refund","返金","I asked for a refund.","私は返金を求めた。","10"],
+["successfully","うまく、成功のうちに","She successfully passed the test.","彼女はうまく試験に合格した。","10,20"],
+["mentally","精神的に","The job is mentally tiring.","その仕事は精神的につかれる。","10"],
+["eventually","結局","He eventually agreed with us.","彼は結局私たちに賛成した。","10"],
+["particularly","特に","I'm not particularly hungry.","私は特に空腹ではない。","10,20"],
+["hide","隠す","She hid the letter in a drawer.","彼女は手紙を引き出しに隠した。","10"],
+["include","含む","The price includes breakfast.","料金には朝食が含まれる。","10"],
+["surround","囲む","Trees surround the small lake.","木々が小さな湖を囲んでいる。","10"],
+["character","特徴、性格、文字","He has a kind character.","彼はやさしい性格だ。","10"],
+
+["vital","不可欠の、活気のある","Water is vital to life.","水は生命に不可欠だ。","11"],
+["worth","価値がある","This book is worth reading.","この本は読む価値がある。","11"],
+["crazy","夢中である","He is crazy about soccer.","彼はサッカーに夢中だ。","11"],
+["be crazy about ~","~に夢中だ","My sister is crazy about K-pop.","姉はK-POPに夢中だ。","11"],
+["shape","体調","I need to get into shape.","私は体調を整える必要がある。","11"],
+["company","会社","He works for a small company.","彼は小さな会社で働いている。","11"],
+["factor","要因","Price is an important factor.","価格は重要な要因だ。","11"],
+["faith","信頼、信用","I have faith in your ability.","私はあなたの能力を信じている。","11"],
+["upset","混乱した、不調の","She was upset about the news.","彼女はその知らせに動揺していた。","11"],
+["in good shape","体調が良い","My grandfather is still in good shape.","祖父はまだ体調が良い。","11"],
+["offend","気分を害する","I didn't mean to offend you.","あなたの気分を害するつもりはなかった。","11"],
+["apologize","謝る","He apologized for being late.","彼は遅刻したことをあやまった。","11"],
+["derive","得る","She derives pleasure from painting.","彼女は絵を描くことから喜びを得る。","11"],
+["enforce","施行する","The police enforce the traffic rules.","警察は交通規則を施行する。","11"],
+["get along with ~","~と仲良くする","I get along with my classmates.","私はクラスメートと仲良くしている。","11"],
+
+["innocent","無罪の","The court found him innocent.","裁判所は彼を無罪とした。","12"],
+["intense","強烈な、激しい","The heat was intense yesterday.","昨日は暑さが強烈だった。","12"],
+["reliable","信頼できる","He is a reliable friend.","彼は信頼できる友人だ。","12"],
+["grateful","感謝して","I'm grateful for your help.","あなたの助けに感謝しています。","12"],
+["affair","事態、事件","The affair was reported in the news.","その事件はニュースで報じられた。","12"],
+["claim","主張する","He claims that he saw the man.","彼はその男を見たと主張している。","12"],
+["accurate","正確な","Her report was accurate.","彼女の報告は正確だった。","12,17"],
+["effective","効果的な","This medicine is very effective.","この薬はとても効果的だ。","12"],
+["ancient","古代の","They studied ancient Egypt.","彼らは古代エジプトを研究した。","12"],
+["inspire","発奮させる","His speech inspired the students.","彼の演説は生徒たちを発奮させた。","12"],
+["raise","持ち上げる","Raise your hand if you know.","わかったら手を上げて。","12"],
+["afford","(購入する)余裕がある","I can't afford a new car.","私は新車を買う余裕がない。","12"],
+["disturb","邪魔する","Please don't disturb him.","彼のじゃまをしないでください。","12"],
+
+["gesture","身振り、しぐさ","He made a gesture with his hand.","彼は手で身振りをした。","13"],
+["species","種","This species lives only in Japan.","この種は日本にだけ生息する。","13"],
+["vitamin","ビタミン","Oranges are rich in vitamin C.","オレンジはビタミンCが豊富だ。","13"],
+["investigation","調査","The investigation took six months.","その調査は6か月かかった。","13"],
+["make oneself understood","考え[言葉]を人にわからせる","I could make myself understood in English.","私は英語で意思を伝えることができた。","13"],
+["precious","貴重な","Time is precious.","時間は貴重だ。","13"],
+["general","概略の、世間一般の","The general opinion is positive.","世間一般の意見は好意的だ。","13"],
+["emotional","感情的な","She became emotional during the speech.","彼女はスピーチ中に感情的になった。","13"],
+["reasonable","理にかなった、妥当な","The price seems reasonable.","値段は妥当に思える。","13"],
+["adequate","十分な","We have adequate food for a week.","私たちは1週間分の十分な食料がある。","13"],
+["fluent","流ちょうな","He is fluent in three languages.","彼は3か国語が流ちょうだ。","13"],
+["independent","独立した","She became independent at twenty.","彼女は20歳で自立した。","13"],
+["be superior to ~","~よりも優れている","This design is superior to that one.","このデザインはあれよりも優れている。","13"],
+
+["anxious","心配している","She is anxious about her son.","彼女は息子のことを心配している。","14"],
+["creative","創造性のある","He has a creative mind.","彼は創造性のある頭脳を持っている。","14"],
+["essential","不可欠の","Sleep is essential for health.","睡眠は健康に不可欠だ。","14"],
+["ignorant","無知な","I was ignorant of the rules.","私はその規則を知らなかった。","14"],
+["ambitious","大志を抱いた","She is an ambitious young writer.","彼女は大志を抱く若い作家だ。","14"],
+["enormous","巨大な、莫大な","The company made an enormous profit.","その会社は莫大な利益を上げた。","14"],
+["horrible","恐ろしい","We had horrible weather.","ひどい天気だった。","14"],
+["design","デザイン","I like the design of this bag.","私はこのかばんのデザインが好きだ。","14"],
+["angle","角度","Look at it from another angle.","それを別の角度から見なさい。","14"],
+["ability","能力","He has the ability to lead.","彼には人を導く能力がある。","14"],
+["vehicle","乗り物","No vehicles are allowed here.","ここは乗り物の乗り入れが禁止だ。","14"],
+
+["formerly","以前は","This building was formerly a school.","この建物は以前は学校だった。","15"],
+["approximately","約、およそ","The trip takes approximately two hours.","その旅は約2時間かかる。","15"],
+["merely","単に","I was merely joking.","私は単に冗談を言っただけだ。","15"],
+["temporarily","一時的に","The shop is temporarily closed.","その店は一時的に閉まっている。","15"],
+["technically","技術的に、規則的に","Technically, that answer is wrong.","厳密に言えば、その答えはまちがいだ。","15"],
+["frequently","ひんぱんに","He frequently visits his grandmother.","彼はひんぱんに祖母を訪ねる。","15"],
+["extremely","極端に","It was extremely cold this morning.","今朝は極端に寒かった。","15"],
+["equally","等しく","Divide the cake equally.","ケーキを等しく分けなさい。","15"],
+["enthusiastic","熱心な、熱狂的な","The fans were enthusiastic.","ファンは熱狂的だった。","15"],
+["critical","批判的な、危機的な","He was critical of the plan.","彼はその計画に批判的だった。","15"],
+["reluctant","いやいやながらの","He gave a reluctant answer.","彼はいやいやながら答えた。","15"],
+["be reluctant to ~","~するのに気がすすまない","She was reluctant to speak first.","彼女は最初に話すのが気がすすまなかった。","15"],
+
+["feedback","意見","Thank you for your feedback.","ご意見ありがとうございます。","16"],
+["philosophy","哲学","He studies Greek philosophy.","彼はギリシャ哲学を研究している。","16"],
+["publicity","知れ渡ること","The movie got a lot of publicity.","その映画は大きく話題になった。","16"],
+["authority","当局、権限","The local authority made a decision.","地元の当局が決定を下した。","16"],
+["apology","謝罪","I owe you an apology.","あなたにあやまらなければならない。","16"],
+["attention","注意、注目","May I have your attention, please?","ご注目いただけますか。","16"],
+["consideration","考慮、思いやり","Thank you for your consideration.","ご配慮ありがとうございます。","16"],
+["expense","費用","The trip was a big expense.","その旅行は大きな費用だった。","16"],
+["pay attention to ~","~に注意を払う","Pay attention to the teacher.","先生に注意を払いなさい。","16"],
+["complete","完成させる","He completed the work on time.","彼は時間どおりに仕事を完成させた。","16"],
+["maintain","維持する","It is hard to maintain good health.","健康を維持するのは難しい。","16"],
+["delay","遅らせる","The storm delayed our flight.","嵐が私たちの便を遅らせた。","16"],
+["decline","断る、減少する","He declined the invitation.","彼は招待を断った。","16"],
+["client","依頼人、顧客","She met an important client.","彼女は重要な顧客に会った。","16"],
+
+["escape","逃れる、免れる","The bird escaped from the cage.","鳥はかごから逃げた。","17"],
+["prevent","妨げる","The rain prevented us from going out.","雨が私たちの外出を妨げた。","17"],
+["remove","取り去る、取り除く","Please remove your shoes here.","ここで靴をぬいでください。","17"],
+["on schedule","予定通りに","The train arrived on schedule.","電車は予定通りに到着した。","17"],
+["last","続く","The meeting lasted two hours.","会議は2時間続いた。","17"],
+["happen","起こる","What happened to your bike?","自転車に何が起こったの?","17"],
+["keep","(ある動作を)続ける","He kept talking for an hour.","彼は1時間話し続けた。","17"],
+["criminal","犯罪の","He was charged with a criminal act.","彼は犯罪行為で告発された。","17"],
+["comprehensive","包括的な、広い","We need a comprehensive plan.","私たちには包括的な計画が必要だ。","17"],
+["concrete","具体的な","Give me a concrete example.","具体的な例をください。","17"],
+
+["manufacture","製造する","The factory manufactures car parts.","その工場は自動車部品を製造している。","18"],
+["explain","説明する","Please explain the rule again.","もう一度規則を説明してください。","18"],
+["pretend","~のふりをする","He pretended to be asleep.","彼は眠っているふりをした。","18"],
+["imply","暗に意味する","His silence implied agreement.","彼の沈黙は同意を暗に意味した。","18"],
+["properly","適切に","Close the door properly.","ドアをきちんと閉めなさい。","18"],
+["formation","成り立ち","We learned about the formation of clouds.","私たちは雲の成り立ちを学んだ。","18"],
+["income","収入","His monthly income is stable.","彼の月々の収入は安定している。","18"],
+["command","命令","The dog obeyed the command.","犬は命令にしたがった。","18"],
+["routine","決まりきった仕事、日課","Running is part of my daily routine.","ランニングは私の日課の一部だ。","18"],
+["wildlife","野生生物","The park protects local wildlife.","その公園は地元の野生生物を守っている。","18"],
+["laboratory","実験室","They work in a science laboratory.","彼らは科学の実験室で働いている。","18"],
+["agriculture","農業","Agriculture is important in this area.","この地域では農業が重要だ。","18"],
+["suburb","郊外","They live in a quiet suburb.","彼らは静かな郊外に住んでいる。","18"],
+["in addition to ~","~に加えて","In addition to English, he speaks French.","英語に加えて、彼はフランス語を話す。","18"],
+
+["tempt","誘惑する","The smell of the cake tempted me.","ケーキのにおいが私を誘惑した。","19"],
+["wonder","~かなと思う","I wonder if she will come.","彼女は来るのかなと思う。","19"],
+["select","選ぶ","Please select one answer.","答えを1つ選んでください。","19"],
+["hesitate","ためらう","Don't hesitate to ask me.","ためらわずに私に聞いてください。","19"],
+["recommend","勧める","I recommend this restaurant.","私はこのレストランを勧めます。","19"],
+["allow","許す、可能にする","My parents allow me to stay out late.","両親は私が遅くまで外出するのを許してくれる。","19"],
+["cease","やめる、終わる","The noise finally ceased.","騒音はついにやんだ。","19"],
+["make effort(s)","取り組む、頑張る","He made an effort to improve his English.","彼は英語を上達させる努力をした。","19"],
+["various","様々な","The shop sells various goods.","その店は様々な品物を売っている。","19"],
+["allow (人、物) to ~","(人、物が)~できるようにする","This app allows you to study anywhere.","このアプリはどこでも勉強できるようにしてくれる。","19"],
+["forget to ~","~することを忘れる","Don't forget to lock the door.","ドアにかぎをかけるのを忘れないで。","19"],
+["forget ~ing","~したことを忘れる","I'll never forget meeting her.","彼女に会ったことを決して忘れない。","19"],
+["pick up ~","~を手に入れる、拾い上げる","He picked up a coin on the street.","彼は道でコインを拾った。","19"],
+
+["used to ~","(昔は)よく~したものだ","I used to play the piano.","私は昔よくピアノを弾いたものだ。","20"],
+["in terms of ~","~に関しては","In terms of price, it is reasonable.","価格に関しては、それは妥当だ。","20"],
+["appearance","見かけ、外観","Don't judge people by appearance.","見かけで人を判断してはいけない。","20"],
+["invisible","目に見えない","Air is invisible.","空気は目に見えない。","20"],
+["severe","厳しい、激しい","We had a severe winter.","厳しい冬だった。","20"],
+["apparent","明白な","It became apparent that he was right.","彼が正しいことが明白になった。","20"],
+["get used to ~","~に慣れる","I got used to the new school.","私は新しい学校に慣れた。","20"],
+["notably","特に、著しく","Sales rose notably this year.","今年は売上が著しく伸びた。","20"],
+["relatively","比較的","This test was relatively easy.","このテストは比較的簡単だった。","20"]
+];
+
+/* ================= storage ================= */
+var K="eiken2v1";
+var DB={
+  set:{sound:1,dark:0,auto:0,count:20},
+  rec:{},      /* en -> {c:正解,w:不正解,f:1(お気に入り)} */
+  miss:[],     /* まちがえた単語(en) */
+  days:[],     /* 学習した日 */
+  total:0, correct:0, best:0, streak:0,
+  today:{d:"",ids:[]},
+  daily:"",    /* 10問チャレンジを終えた日 */
+  csv:null     /* 読みこんだCSV(あれば) */
+};
+function load(){
+  try{
+    var s=localStorage.getItem(K);
+    if(s){var o=JSON.parse(s);for(var k in o){if(o[k]!==undefined&&o[k]!==null)DB[k]=o[k];}}
+    if(!DB.set)DB.set={sound:1,dark:0,auto:0,count:20};
+    if(!DB.rec)DB.rec={};if(!DB.miss)DB.miss=[];if(!DB.days)DB.days=[];
+    if(!DB.today)DB.today={d:"",ids:[]};
+  }catch(e){}
+}
+var saveT=null;
+function save(){
+  if(saveT)clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){}
+  },120);
+}
+function today(){
+  var d=new Date();
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
+function touchDay(){
+  var t=today();
+  if(DB.days.indexOf(t)<0){DB.days.push(t);if(DB.days.length>3650)DB.days.shift();}
+  if(DB.today.d!==t)DB.today={d:t,ids:[]};
+  save();
+}
+
+/* ================= words ================= */
+var WORDS=[];
+function buildWords(){
+  var src=DB.csv&&DB.csv.length?DB.csv:BASE_WORDS;
+  var map={},out=[];
+  for(var i=0;i<src.length;i++){
+    var r=src[i];
+    var en=(r[0]||"").trim();
+    if(!en)continue;
+    var key=en.toLowerCase();
+    if(map[key]){ /* 同じ語は統合してユニットだけ足す */
+      var u=(r[4]||"").split(",");
+      for(var j=0;j<u.length;j++){var v=u[j].trim();if(v&&map[key].u.indexOf(v)<0)map[key].u.push(v);}
+      continue;
+    }
+    var units=[];
+    var us=(r[4]||"").split(",");
+    for(var m=0;m<us.length;m++){var vv=us[m].trim();if(vv)units.push(vv);}
+    var o={en:en,ja:(r[1]||"").trim(),ex:(r[2]||"").trim(),exj:(r[3]||"").trim(),u:units};
+    map[key]=o;out.push(o);
+  }
+  WORDS=out;
+}
+function unitList(){
+  var s={},a=[];
+  for(var i=0;i<WORDS.length;i++)for(var j=0;j<WORDS[i].u.length;j++)s[WORDS[i].u[j]]=1;
+  for(var k in s)a.push(k);
+  a.sort(function(x,y){var nx=parseInt(x,10),ny=parseInt(y,10);
+    if(isNaN(nx)||isNaN(ny))return x<y?-1:1;return nx-ny;});
+  return a;
+}
+function rec(en){
+  if(!DB.rec[en])DB.rec[en]={c:0,w:0,f:0};
+  return DB.rec[en];
+}
+/* 発音・スペル判定用に記号を落とす */
+function clean(en){
+  var s=en.replace(/\([^)]*\)/g," ").replace(/\[[^\]]*\]/g," ");
+  s=s.replace(/[~〜]/g," ").replace(/[^A-Za-z'\-. ]/g," ");
+  s=s.replace(/\s+/g," ").replace(/^[\s\-.]+|[\s\-.]+$/g,"");
+  return s;
+}
+function norm(s){
+  return clean(s).toLowerCase().replace(/[.'\-]/g,"").replace(/\s+/g," ").trim();
+}
+
+/* ================= sound / speech ================= */
+var AC=null;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(f,t0,dur,type,vol){
+  var c=ac();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain();
+  o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,c.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.18,c.currentTime+t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);
+  o.connect(g);g.connect(c.destination);
+  o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+0.02);
+}
+function sndOK(){if(!DB.set.sound)return;beep(784,0,.14);beep(1047,.09,.22);}
+function sndNG(){if(!DB.set.sound)return;beep(233,0,.20,"triangle",.14);beep(175,.12,.26,"triangle",.12);}
+function sndFin(){if(!DB.set.sound)return;beep(659,0,.13);beep(784,.1,.13);beep(1047,.2,.3);}
+
+var VOICE=null;
+function pickVoice(){
+  try{
+    var vs=speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf("en-US")===0){VOICE=vs[i];return;}}
+    for(var j=0;j<vs.length;j++){if(vs[j].lang&&vs[j].lang.indexOf("en")===0){VOICE=vs[j];return;}}
+  }catch(e){}
+}
+function speak(t){
+  if(!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(clean(t)||t);
+    u.lang="en-US";u.rate=.85;u.pitch=1;
+    if(VOICE)u.voice=VOICE;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id);}
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+var toastT=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("on");
+  if(toastT)clearTimeout(toastT);
+  toastT=setTimeout(function(){t.classList.remove("on");},1700);
+}
+var askCB=null;
+function ask(title,text,ok,ng,cb){
+  $("mTitle").textContent=title;
+  $("mText").innerHTML=text;
+  $("mOk").textContent=ok||"OK";
+  $("mNg").textContent=ng||"キャンセル";
+  askCB=cb;
+  $("mask").classList.add("on");
+}
+function closeAsk(v){
+  $("mask").classList.remove("on");
+  var f=askCB;askCB=null;
+  if(f)f(v);
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* ================= router ================= */
+var TITLES={home:"英検2級 単語マスター",start:"出題せってい",read:"読み問題",write:"書き問題",
+  result:"けっか",list:"全問題",stats:"学習きろく",settings:"設定"};
+var cur="home";
+function show(v){
+  var s=document.querySelectorAll(".view");
+  for(var i=0;i<s.length;i++)s[i].classList.remove("on");
+  $("v-"+v).classList.add("on");
+  cur=v;
+  $("topTitle").textContent=TITLES[v]||"英検2級 単語マスター";
+  $("backBtn").className=(v==="home"?"":"on");
+  window.scrollTo(0,0);
+}
+$("backBtn").onclick=function(){
+  if(cur==="read"||cur==="write"){
+    ask("学習をやめますか？","ここまでの正解・まちがいは保存されます。","やめる","つづける",function(v){
+      if(v){try{speechSynthesis.cancel();}catch(e){}goHome();}
+    });
+    return;
+  }
+  try{speechSynthesis.cancel();}catch(e){}
+  goHome();
+};
+function goHome(){renderHome();show("home");}
+
+/* ================= home ================= */
+function renderHome(){
+  var r=DB.total?Math.round(DB.correct/DB.total*100):0;
+  $("hRate").textContent=DB.total?r+"%":"–";
+  $("hStreak").textContent=DB.streak;
+  $("hDays").textContent=DB.days.length;
+  var t=(DB.today.d===today())?DB.today.ids.length:0;
+  $("hTodayN").innerHTML=t+'<span style="font-size:18px"> 語</span>';
+  $("mRev").textContent="まちがい "+DB.miss.length+" 語";
+  $("mList").textContent="全 "+WORDS.length+" 語 / "+unitList().length+" ユニット";
+  $("mDaily").textContent=(DB.daily===today())?"今日はクリアずみ 🎉":"今日はまだ未挑戦";
+}
+
+/* ================= start panel ================= */
+var SEL={mode:"read",unit:"all",order:"random",fav:0};
+function openStart(mode){
+  SEL.mode=mode;
+  var us=unitList();
+  $("sTitle").textContent=(mode==="read"?"読み問題":"書き問題")+"のせってい";
+  var h='<button class="chip'+(SEL.unit==="all"?" on":"")+'" data-u="all">すべて</button>';
+  for(var i=0;i<us.length;i++)
+    h+='<button class="chip'+(SEL.unit===us[i]?" on":"")+'" data-u="'+esc(us[i])+'">Unit '+esc(us[i])+'</button>';
+  $("sUnits").innerHTML=h;
+  var ob=$("sOrder").children;
+  for(var j=0;j<ob.length;j++)ob[j].className=(ob[j].getAttribute("data-o")===SEL.order?"on":"");
+  $("sFav").className="sw"+(SEL.fav?" on":"");
+  updatePool();
+  show("start");
+}
+function favCount(){var n=0;for(var k in DB.rec)if(DB.rec[k].f)n++;return n;}
+function poolWords(){
+  var out=[];
+  for(var i=0;i<WORDS.length;i++){
+    var w=WORDS[i],hit=false;
+    if(SEL.unit==="all")hit=true;
+    else for(var j=0;j<w.u.length;j++)if(w.u[j]===SEL.unit){hit=true;break;}
+    if(!hit)continue;
+    if(SEL.fav&&!(DB.rec[w.en]&&DB.rec[w.en].f))continue;
+    out.push(w);
+  }
+  return out;
+}
+function updatePool(){
+  var p=poolWords();
+  var n=DB.set.count?Math.min(DB.set.count,p.length):p.length;
+  $("sCount").textContent=n+" 問";
+  $("sPool").textContent="対象 "+p.length+" 語（問題数は設定で変えられます）";
+  $("sFavN").textContent=favCount()+" 語";
+}
+$("sUnits").onclick=function(e){
+  var b=e.target.closest("[data-u]");if(!b)return;
+  SEL.unit=b.getAttribute("data-u");
+  openStart(SEL.mode);
+};
+$("sOrder").onclick=function(e){
+  var b=e.target.closest("[data-o]");if(!b)return;
+  SEL.order=b.getAttribute("data-o");
+  var ob=$("sOrder").children;
+  for(var j=0;j<ob.length;j++)ob[j].className=(ob[j].getAttribute("data-o")===SEL.order?"on":"");
+};
+$("sFav").onclick=function(){SEL.fav=SEL.fav?0:1;this.className="sw"+(SEL.fav?" on":"");updatePool();};
+$("sGo").onclick=function(){
+  ac();
+  var p=poolWords();
+  if(!p.length){toast("対象の単語がありません");return;}
+  if(SEL.order==="random")shuffle(p);
+  else if(SEL.order==="abc")p.sort(function(a,b){return a.en.toLowerCase()<b.en.toLowerCase()?-1:1;});
+  else if(SEL.order==="unit")p.sort(function(a,b){return (parseInt(a.u[0]||99,10))-(parseInt(b.u[0]||99,10));});
+  else if(SEL.order==="weak")p.sort(function(a,b){return score(a)-score(b);});
+  var n=DB.set.count?Math.min(DB.set.count,p.length):p.length;
+  startQuiz(SEL.mode,p.slice(0,n),false);
+};
+function score(w){
+  var r=DB.rec[w.en];
+  if(!r||(r.c+r.w)===0)return -0.5;          /* 未学習は前のほうへ */
+  return r.c/(r.c+r.w)-r.w*0.01;             /* 正解率が低いほど前 */
+}
+
+/* ================= quiz engine ================= */
+var Q={list:[],i:0,ok:0,wrong:[],mode:"read",review:false};
+
+function writable(w){
+  if(/[^\x20-\x7E]/.test(w.en))return false;   /* (人、物) などを含むパターン */
+  if(/~\s*[a-z]/i.test(w.en))return false;      /* forget ~ing のような形 */
+  return clean(w.en).length>1;
+}
+function startQuiz(mode,list,isReview){
+  if(mode==="write"){
+    var f=list.filter(writable);
+    if(f.length)list=f;
+  }
+  touchDay();
+  Q={list:list,i:0,ok:0,wrong:[],mode:mode,review:!!isReview};
+  if(mode==="read"){show("read");drawRead();}
+  else{show("write");drawWrite();}
+}
+function progress(barId,posId,scoreId){
+  $(posId).textContent=(Q.i+1)+" / "+Q.list.length;
+  $(scoreId).textContent="正解 "+Q.ok;
+  $(barId).style.width=(Q.i/Q.list.length*100)+"%";
+}
+function afterAnswer(w,ok){
+  var r=rec(w.en);
+  DB.total++;
+  if(ok){
+    r.c++;DB.correct++;Q.ok++;DB.streak++;
+    if(DB.streak>DB.best)DB.best=DB.streak;
+    if(DB.today.d===today()&&DB.today.ids.indexOf(w.en)<0)DB.today.ids.push(w.en);
+    var mi=DB.miss.indexOf(w.en);
+    if(mi>=0&&Q.review)DB.miss.splice(mi,1);   /* 復習で正解したら一覧から消す */
+    sndOK();
+  }else{
+    r.w++;DB.streak=0;
+    if(DB.miss.indexOf(w.en)<0)DB.miss.push(w.en);
+    Q.wrong.push(w);
+    sndNG();
+  }
+  save();
+}
+function nextQ(){
+  Q.i++;
+  if(Q.i>=Q.list.length){finish();return;}
+  if(Q.mode==="read")drawRead();else drawWrite();
+}
+
+/* ---- 読み問題 ---- */
+function drawRead(){
+  var w=Q.list[Q.i];
+  progress("rBar","rPos","rScore");
+  $("rWord").textContent=w.en;
+  $("rUnit").textContent=w.u.length?("Unit "+w.u.join(" / ")):"";
+  $("rAfter").style.display="none";
+  var pool=[],used={};used[w.ja]=1;
+  var idx=shuffle(WORDS.slice(0));
+  for(var i=0;i<idx.length&&pool.length<3;i++){
+    if(!used[idx[i].ja]&&idx[i].ja){used[idx[i].ja]=1;pool.push(idx[i].ja);}
+  }
+  var opts=shuffle([w.ja].concat(pool));
+  var h="";
+  for(var j=0;j<opts.length;j++)
+    h+='<button class="opt" data-j="'+esc(opts[j])+'"><span class="n">'+(j+1)+'</span><span>'+esc(opts[j])+'</span></button>';
+  $("rOpts").innerHTML=h;
+  if(DB.set.auto)setTimeout(function(){speak(w.en);},250);
+}
+$("rSpk").onclick=function(){speak(Q.list[Q.i].en);};
+$("rOpts").onclick=function(e){
+  var b=e.target.closest(".opt");if(!b||$("rAfter").style.display==="block")return;
+  var w=Q.list[Q.i],ok=(b.getAttribute("data-j")===w.ja);
+  var bs=$("rOpts").children;
+  for(var i=0;i<bs.length;i++){
+    var t=bs[i].getAttribute("data-j");
+    if(t===w.ja)bs[i].className="opt ok";
+    else if(bs[i]===b)bs[i].className="opt ng";
+    else bs[i].className="opt dim";
+  }
+  afterAnswer(w,ok);
+  $("rBar").style.width=((Q.i+1)/Q.list.length*100)+"%";
+  $("rScore").textContent="正解 "+Q.ok;
+  $("rEx").innerHTML=
+    '<div class="judge '+(ok?"ok":"ng")+'" style="margin:-4px -4px 10px"><span class="mk">'+(ok?"○":"×")+'</span>'+
+    (ok?"せいかい！":'<small>こたえ： '+esc(w.ja)+'</small>')+'</div>'+
+    '<div class="en">'+esc(w.ex)+'</div><div class="ja">'+esc(w.exj)+'</div>';
+  $("rAfter").style.display="block";
+  if(!ok||DB.set.auto)setTimeout(function(){speak(w.en);},260);
+};
+$("rNext").onclick=function(){nextQ();};
+
+/* ---- 書き問題 ---- */
+var wDone=false;
+function drawWrite(){
+  var w=Q.list[Q.i];
+  wDone=false;
+  progress("wBar","wPos","wScore");
+  $("wJa").textContent=w.ja;
+  $("wIn").value="";$("wIn").disabled=false;
+  $("wHint").textContent="";
+  $("wAfter").style.display="none";
+  $("wTools").style.display="grid";
+  $("wAns").style.display="block";
+}
+function spellMask(en,showFirst){
+  var s=clean(en),o="";
+  for(var i=0;i<s.length;i++){
+    var c=s.charAt(i);
+    if(c===" ")o+="/ ";
+    else if(i===0&&showFirst)o+=c+" ";
+    else if(c==="-"||c==="'"||c===".")o+=c+" ";
+    else o+="_ ";
+  }
+  return o.replace(/\s+$/,"");
+}
+$("wHintB").onclick=function(){$("wHint").textContent=spellMask(Q.list[Q.i].en,true);};
+$("wSpell").onclick=function(){$("wHint").textContent=spellMask(Q.list[Q.i].en,false);};
+$("wGive").onclick=function(){if(!wDone)judgeWrite(false,true);};
+$("wAns").onclick=function(){if(!wDone)judgeWrite(norm($("wIn").value)===norm(Q.list[Q.i].en),false);};
+$("wIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();$("wAns").click();}});
+function judgeWrite(ok,gave){
+  wDone=true;
+  var w=Q.list[Q.i];
+  $("wIn").disabled=true;
+  $("wTools").style.display="none";
+  $("wAns").style.display="none";
+  afterAnswer(w,ok);
+  $("wBar").style.width=((Q.i+1)/Q.list.length*100)+"%";
+  $("wScore").textContent="正解 "+Q.ok;
+  $("wJudge").className="judge "+(ok?"ok":"ng");
+  $("wJudge").innerHTML='<span class="mk">'+(ok?"○":"×")+"</span>"+
+    (ok?"せいかい！":"")+'<small>'+(gave?"こたえ":"正しいつづり")+'： '+esc(w.en)+'</small>';
+  $("wEx").innerHTML='<div class="en">'+esc(w.ex)+'</div><div class="ja">'+esc(w.exj)+'</div>';
+  $("wAfter").style.display="block";
+  setTimeout(function(){speak(w.en);},240);
+}
+$("wSpk").onclick=function(){speak(Q.list[Q.i].en);};
+$("wMean").onclick=function(){toast(Q.list[Q.i].en+" ＝ "+Q.list[Q.i].ja);};
+$("wNext").onclick=function(){nextQ();};
+
+/* ---- けっか ---- */
+function finish(){
+  var n=Q.list.length,r=Math.round(Q.ok/n*100);
+  $("reScore").textContent=Q.ok+" / "+n;
+  $("reSub").textContent="正解率 "+r+"%";
+  $("reMsg").textContent=r===100?"パーフェクト！すごい！":r>=80?"いい調子！その調子で！":r>=50?"よくがんばりました！":"ここからが伸びどき！";
+  if(Q.wrong.length){
+    $("reWrongWrap").style.display="block";
+    var h="";
+    for(var i=0;i<Q.wrong.length;i++){
+      var w=Q.wrong[i];
+      h+='<div class="rank"><div class="w">'+esc(w.en)+'<small>'+esc(w.ja)+'</small></div>'+
+         '<button class="iconbtn" data-spk="'+esc(w.en)+'">🔊</button></div>';
+    }
+    $("reWrong").innerHTML=h;
+  }else{
+    $("reWrongWrap").style.display="none";
+  }
+  if(Q.review&&DB.miss.length===0)toast("まちがい一覧がぜんぶ消えました！🎉");
+  if(Q.daily)DB.daily=today();
+  sndFin();save();show("result");
+}
+$("reWrong").onclick=function(e){
+  var b=e.target.closest("[data-spk]");if(b)speak(b.getAttribute("data-spk"));
+};
+$("reAgain").onclick=function(){
+  if(Q.review){openReview();return;}
+  startQuiz(Q.mode,shuffle(Q.list.slice(0)),false);
+};
+$("reHome").onclick=goHome;
+
+/* ================= 復習・毎日10問 ================= */
+function missWords(){
+  var out=[];
+  for(var i=0;i<WORDS.length;i++)if(DB.miss.indexOf(WORDS[i].en)>=0)out.push(WORDS[i]);
+  return out;
+}
+function openReview(){
+  var m=missWords();
+  if(!m.length){toast("まちがいはまだありません。よくできています！");goHome();return;}
+  ask("まちがえた "+m.length+" 語を復習","どちらの形式でときますか？<br>全部正解すると一覧から消えます。","読み問題（4択）","書き問題",function(v){
+    if(v===null)return;
+    shuffle(m);
+    var n=DB.set.count?Math.min(DB.set.count,m.length):m.length;
+    ac();startQuiz(v?"read":"write",m.slice(0,n),true);
+  });
+}
+function openDaily(){
+  var p=WORDS.slice(0);
+  p.sort(function(a,b){return score(a)-score(b);});
+  var head=p.slice(0,Math.min(40,p.length));
+  shuffle(head);
+  var list=head.slice(0,Math.min(10,head.length));
+  ac();startQuiz("read",list,false);
+  Q.daily=true;
+}
+
+/* ================= 全問題リスト ================= */
+var LF="all",LU="all",LQ="";
+function renderList(){
+  var us=unitList();
+  var h='<button class="chip'+(LU==="all"?" on":"")+'" data-lu="all">全ユニット</button>';
+  for(var i=0;i<us.length;i++)
+    h+='<button class="chip'+(LU===us[i]?" on":"")+'" data-lu="'+esc(us[i])+'">Unit '+esc(us[i])+'</button>';
+  $("lUnits").innerHTML=h;
+
+  var arr=WORDS.slice(0),q=LQ.toLowerCase();
+  if(LU!=="all")arr=arr.filter(function(w){return w.u.indexOf(LU)>=0;});
+  if(LF==="fav")arr=arr.filter(function(w){return DB.rec[w.en]&&DB.rec[w.en].f;});
+  if(LF==="weak")arr=arr.filter(function(w){var r=DB.rec[w.en];return r&&r.w>0;});
+  if(q)arr=arr.filter(function(w){
+    return w.en.toLowerCase().indexOf(q)>=0||w.ja.indexOf(LQ)>=0||w.ex.toLowerCase().indexOf(q)>=0;
+  });
+  if(LF==="abc")arr.sort(function(a,b){return a.en.toLowerCase()<b.en.toLowerCase()?-1:1;});
+  else if(LF==="aiu")arr.sort(function(a,b){return a.ja.localeCompare(b.ja,"ja");});
+  else if(LF==="weak")arr.sort(function(a,b){return (DB.rec[b.en].w-DB.rec[a.en].w);});
+
+  $("lCount").textContent=arr.length+" 語";
+  if(!arr.length){
+    $("lBody").innerHTML='<div class="empty"><span class="f">🔍</span>見つかりませんでした</div>';return;
+  }
+  var out=[],max=Math.min(arr.length,400);
+  for(var j=0;j<max;j++){
+    var w=arr[j],r=DB.rec[w.en]||{c:0,w:0,f:0};
+    out.push('<div class="item"><div class="hd"><div class="en">'+esc(w.en)+
+      '<div class="ja">'+esc(w.ja)+'</div>'+
+      (w.u.length?'<span class="tag">Unit '+esc(w.u.join(" / "))+'</span>':"")+
+      (r.c+r.w?'<span class="tag" style="margin-left:6px">○'+r.c+' ×'+r.w+'</span>':"")+
+      '</div><button class="iconbtn" data-spk="'+esc(w.en)+'">🔊</button>'+
+      '<button class="iconbtn fav'+(r.f?" on":"")+'" data-fav="'+esc(w.en)+'">★</button></div>'+
+      '<div class="ex2">'+esc(w.ex)+'<span>'+esc(w.exj)+'</span></div></div>');
+  }
+  if(arr.length>max)out.push('<p class="muted" style="text-align:center">…ほか '+(arr.length-max)+' 語（検索でしぼりこめます）</p>');
+  $("lBody").innerHTML=out.join("");
+}
+$("lFilter").onclick=function(e){
+  var b=e.target.closest("[data-f]");if(!b)return;
+  LF=b.getAttribute("data-f");
+  var c=$("lFilter").children;
+  for(var i=0;i<c.length;i++)c[i].className="chip"+(c[i]===b?" on":"");
+  renderList();
+};
+$("lUnits").onclick=function(e){
+  var b=e.target.closest("[data-lu]");if(!b)return;
+  LU=b.getAttribute("data-lu");renderList();
+};
+var lt=null;
+$("lSearch").addEventListener("input",function(){
+  var v=this.value;
+  if(lt)clearTimeout(lt);
+  lt=setTimeout(function(){LQ=v.trim();renderList();},180);
+});
+$("lBody").onclick=function(e){
+  var s=e.target.closest("[data-spk]");
+  if(s){speak(s.getAttribute("data-spk"));return;}
+  var f=e.target.closest("[data-fav]");
+  if(f){
+    var en=f.getAttribute("data-fav"),r=rec(en);
+    r.f=r.f?0:1;save();
+    f.className="iconbtn fav"+(r.f?" on":"");
+    toast(r.f?"お気に入りに追加しました":"お気に入りから外しました");
+  }
+};
+
+/* ================= 学習きろく ================= */
+function renderStats(){
+  $("stRate").textContent=(DB.total?Math.round(DB.correct/DB.total*100):0)+"%";
+  $("stTotal").textContent=DB.total;
+  $("stDays").textContent=DB.days.length;
+  $("stBest").textContent=DB.best;
+  $("stToday").textContent=(DB.today.d===today())?DB.today.ids.length:0;
+  var mas=0,rank=[];
+  for(var i=0;i<WORDS.length;i++){
+    var w=WORDS[i],r=DB.rec[w.en];
+    if(!r)continue;
+    if(r.c>=3&&r.c>r.w*2)mas++;
+    if(r.w>0)rank.push({w:w,r:r});
+  }
+  $("stMaster").textContent=mas;
+  rank.sort(function(a,b){
+    if(b.r.w!==a.r.w)return b.r.w-a.r.w;
+    return (a.r.c/(a.r.c+a.r.w))-(b.r.c/(b.r.c+b.r.w));
+  });
+  if(!rank.length){$("stRank").innerHTML='<div class="empty"><span class="f">🌱</span>まだデータがありません。<br>まずは1回といてみよう。</div>';return;}
+  var h="";
+  for(var j=0;j<Math.min(20,rank.length);j++){
+    var it=rank[j];
+    h+='<div class="rank"><div class="no">'+(j+1)+'</div><div class="w">'+esc(it.w.en)+
+       '<small>'+esc(it.w.ja)+'</small></div><div class="c">×'+it.r.w+'</div></div>';
+  }
+  $("stRank").innerHTML=h;
+}
+
+/* ================= 設定 ================= */
+function applyDark(){
+  document.documentElement.className=DB.set.dark?"dark":"";
+  var m=document.querySelector('meta[name=theme-color]');
+  if(m)m.setAttribute("content",DB.set.dark?"#101826":"#eaf2fd");
+}
+function renderSettings(){
+  $("cSound").className="sw"+(DB.set.sound?" on":"");
+  $("cDark").className="sw"+(DB.set.dark?" on":"");
+  $("cAuto").className="sw"+(DB.set.auto?" on":"");
+  var c=$("cCount").children;
+  for(var i=0;i<c.length;i++)
+    c[i].className=(parseInt(c[i].getAttribute("data-c"),10)===DB.set.count?"on":"");
+}
+$("cSound").onclick=function(){DB.set.sound=DB.set.sound?0:1;save();renderSettings();if(DB.set.sound){ac();sndOK();}};
+$("cDark").onclick=function(){DB.set.dark=DB.set.dark?0:1;save();applyDark();renderSettings();};
+$("cAuto").onclick=function(){DB.set.auto=DB.set.auto?0:1;save();renderSettings();};
+$("cCount").onclick=function(e){
+  var b=e.target.closest("[data-c]");if(!b)return;
+  DB.set.count=parseInt(b.getAttribute("data-c"),10);save();renderSettings();
+  toast(DB.set.count?("1回 "+DB.set.count+" 問にしました"):"1回で全問出題にしました");
+};
+$("rsMiss").onclick=function(){
+  ask("まちがい一覧をリセット","一覧を空にします。正解率などはそのままです。","リセットする","やめる",function(v){
+    if(!v)return;
+    DB.miss=[];save();toast("まちがい一覧をリセットしました");renderHome();
+  });
+};
+$("rsAll").onclick=function(){
+  ask("学習きろくを全部リセット","正解率・学習日数・お気に入り・まちがい一覧がすべて消えます。<br>この操作はもとに戻せません。","全部消す","やめる",function(v){
+    if(!v)return;
+  DB.rec={};DB.miss=[];DB.days=[];DB.total=0;DB.correct=0;DB.best=0;DB.today={d:"",ids:[]};DB.daily="";DB.streak=0;
+  save();toast("学習きろくをリセットしました");renderSettings();renderHome();
+  });
+};
+
+/* ---- CSV ---- */
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  var rows=[],row=[],cell="",q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(q){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    }else{
+      if(c==='"')q=true;
+      else if(c===","){row.push(cell);cell="";}
+      else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+      else cell+=c;
+    }
+  }
+  if(cell.length||row.length){row.push(cell);rows.push(row);}
+  var out=[];
+  for(var j=0;j<rows.length;j++){
+    var r=rows[j];
+    if(!r.length||!(r[0]||"").trim())continue;
+    var h=(r[0]||"").trim();
+    if(j===0&&(h==="英語"||h.toLowerCase()==="english"||h.toLowerCase()==="word"))continue;
+    out.push([r[0]||"",r[1]||"",r[2]||"",r[3]||"",r[4]||""]);
+  }
+  return out;
+}
+$("csvBtn").onclick=function(){$("csvFile").click();};
+$("csvFile").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var rows=parseCSV(String(fr.result));
+      if(rows.length<4){toast("読みこめる行が足りません");return;}
+      DB.csv=rows;save();buildWords();SEL.unit="all";
+      toast(rows.length+" 語を読みこみました");
+      renderHome();
+    }catch(err){toast("CSVの形式をかくにんしてください");}
+  };
+  fr.readAsText(f,"UTF-8");
+  e.target.value="";
+});
+$("csvOut").onclick=function(){
+  var s="英語,日本語,例文,例文和訳,ユニット\n";
+  for(var i=0;i<WORDS.length;i++){
+    var w=WORDS[i];
+    s+='"'+w.en.replace(/"/g,'""')+'","'+w.ja.replace(/"/g,'""')+'","'+
+       w.ex.replace(/"/g,'""')+'","'+w.exj.replace(/"/g,'""')+'","'+w.u.join(",")+'"\n';
+  }
+  try{
+    var b=new Blob(["\uFEFF"+s],{type:"text/csv;charset=utf-8;"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(b);a.download="eiken2_words.csv";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast("CSVを書き出しました");
+  }catch(e){toast("この環境では書き出せません");}
+};
+$("csvReset").onclick=function(){
+  ask("もとの単語データに戻す","読みこんだCSVを消して、Unit1〜20の単語に戻します。","戻す","やめる",function(v){
+    if(!v)return;
+    DB.csv=null;save();buildWords();SEL.unit="all";renderHome();toast("はじめの単語データに戻しました");
+  });
+};
+
+/* ================= メニュー ================= */
+document.querySelector(".menu").onclick=function(e){
+  var b=e.target.closest("[data-go]");if(!b)return;
+  ac();
+  var g=b.getAttribute("data-go");
+  if(g==="read"||g==="write")openStart(g);
+  else if(g==="review")openReview();
+  else if(g==="daily"){
+    if(DB.daily===today()){
+      ask("今日はクリアずみ 🎉","もう一度チャレンジしますか？","やる","やめる",function(v){if(v)openDaily();});
+      return;
+    }
+    openDaily();
+  }
+  else if(g==="list"){renderList();show("list");}
+  else if(g==="stats"){renderStats();show("stats");}
+  else if(g==="settings"){renderSettings();show("settings");}
+};
+
+/* ================= 起動 ================= */
+$("mOk").onclick=function(){closeAsk(true);};
+$("mNg").onclick=function(){closeAsk(false);};
+$("mask").onclick=function(e){if(e.target===this)closeAsk(null);};
+
+load();
+applyDark();
+buildWords();
+SEL.unit="all";
+touchDay();
+renderHome();
+if("speechSynthesis" in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+document.addEventListener("touchstart",function once(){ac();document.removeEventListener("touchstart",once);},{passive:true});
+window.addEventListener("pagehide",function(){try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){}});
+
+</script>
+</body>
+</html>
